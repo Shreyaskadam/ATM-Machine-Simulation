@@ -3,14 +3,20 @@ package atm;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 
+/**
+ * Entry point: runs the ATM in the console.
+ * Flow: welcome → PIN login → menu loop → exit.
+ */
 public class Main {
     public static void main(String[] args) {
+        // Demo account — change name, PIN, or balance here for testing
         Account demoAccount = new Account("ACC-1001", "Shreyas Kadam", 1234, 2500.00);
         ATMMachine atm = new ATMMachine(demoAccount);
         Scanner scanner = new Scanner(System.in);
 
         printWelcome(demoAccount);
 
+        // Step 1: Keep asking for PIN until login succeeds or card is blocked
         while (!atm.isAuthenticated()) {
             if (atm.getRemainingPinAttempts() <= 0) {
                 System.out.println("Session ended. Please contact your bank.");
@@ -24,11 +30,12 @@ public class Main {
                     System.out.println("Authentication successful. Welcome, " + demoAccount.getHolderName() + "!");
                 }
             } catch (InputMismatchException e) {
-                scanner.nextLine();
+                scanner.nextLine(); // Clear bad input (e.g. letters) from the buffer
                 System.out.println("Invalid input. Please enter a numeric PIN.");
             }
         }
 
+        // Step 2: Show menu until user chooses Exit (option 5)
         boolean running = true;
         while (running) {
             printMenu(atm);
@@ -61,6 +68,7 @@ public class Main {
                 scanner.nextLine();
                 System.out.println("Invalid input. Please enter a number.");
             } catch (IllegalArgumentException | IllegalStateException e) {
+                // Shows errors like insufficient balance or over daily limit
                 System.out.println("Error: " + e.getMessage());
             }
             System.out.println();
@@ -69,6 +77,7 @@ public class Main {
         scanner.close();
     }
 
+    // Startup banner with account and limit info
     private static void printWelcome(Account account) {
         System.out.println("========================================");
         System.out.println("       ATM Machine Simulation");

@@ -2,14 +2,21 @@ package atm;
 
 import java.util.Deque;
 
+/**
+ * The ATM itself: checks PIN, then runs balance, deposit, withdraw, and mini statement.
+ * User must log in with PIN before any banking action.
+ */
 public class ATMMachine {
+    // Maximum money that can be withdrawn in one day
     public static final double DAILY_WITHDRAWAL_LIMIT = 5000.00;
+    // Wrong PIN this many times blocks the card for this session
     private static final int MAX_PIN_ATTEMPTS = 3;
+    // How many recent transactions to show on mini statement
     private static final int MINI_STATEMENT_COUNT = 5;
 
     private final Account account;
-    private boolean authenticated;
-    private int pinAttempts;
+    private boolean authenticated;  // true after correct PIN
+    private int pinAttempts;          // Count of wrong PIN tries
 
     public ATMMachine(Account account) {
         this.account = account;
@@ -23,6 +30,10 @@ public class ATMMachine {
         return MAX_PIN_ATTEMPTS - pinAttempts;
     }
 
+    /**
+     * Checks the PIN. On success, user can use the menu.
+     * On failure, attempts increase; card blocks after 3 wrong tries.
+     */
     public boolean authenticate(int pin) {
         if (pinAttempts >= MAX_PIN_ATTEMPTS) {
             System.out.println("Card blocked. Too many incorrect PIN attempts.");
@@ -43,6 +54,7 @@ public class ATMMachine {
         return false;
     }
 
+    // End session — user must enter PIN again next time
     public void logout() {
         authenticated = false;
     }
@@ -69,6 +81,7 @@ public class ATMMachine {
         System.out.printf("Daily withdrawal used: $%.2f / $%.2f%n", usedToday, DAILY_WITHDRAWAL_LIMIT);
     }
 
+    // Prints account info and the last few transactions
     public void printMiniStatement() {
         requireAuth();
         Deque<Transaction> recent = account.getRecentTransactions(MINI_STATEMENT_COUNT);
@@ -94,10 +107,12 @@ public class ATMMachine {
         return DAILY_WITHDRAWAL_LIMIT;
     }
 
+    // How much more the user can still withdraw today
     public double getRemainingDailyWithdrawal() {
         return DAILY_WITHDRAWAL_LIMIT - account.getDailyWithdrawn();
     }
 
+    // Every banking action needs a valid PIN login first
     private void requireAuth() {
         if (!authenticated) {
             throw new IllegalStateException("Please authenticate with your PIN first.");
